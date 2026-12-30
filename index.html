@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1f3a'/%3E%3Crect x='7' y='16' width='5' height='10' fill='%2322c55e'/%3E%3Crect x='14' y='11' width='5' height='15' fill='%2322c55e'/%3E%3Crect x='21' y='7' width='5' height='19' fill='%23f59e0b'/%3E%3C/svg%3E">
+<title>Paperwork-to-Profit — Freight POD and load margin analyst</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --navy-2:#132c4f; --ink:#0f172a; --muted:#5b6b82; --line:#dde3ec;
+    --page:#f4f6fa; --card:#ffffff; --accent:#1d4ed8; --accent-soft:#e8eefc;
+    --good:#15803d; --good-soft:#e7f5ec; --bad:#b42318; --bad-soft:#fdecea; --warn:#a15c07; --warn-soft:#fdf3e3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--page);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+  header.top{background:var(--navy);color:#fff;padding:26px 0 22px}
+  .top-inner{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb4d4;margin-bottom:8px}
+  header.top h1{font-size:27px;line-height:1.2;color:#fff}
+  header.top .sub{color:#c2d1e6;font-size:14px;margin-top:6px;max-width:640px}
+  .top-badges{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+  .badge.demo{background:#fbbf24;color:#3b2a00}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .asat{color:#c2d1e6;font-size:12px;text-align:right}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 0}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:9px;font-weight:600;font-size:14px}
+  .btn:hover{border-color:#b9c4d6}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1b45c0}
+  .btn.ghost{background:transparent;color:var(--navy);border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .kpi .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+  .kpi .n{font-size:12px;color:var(--muted);margin-top:3px}
+  .kpi.alert .v{color:var(--bad)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .card .lead{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+  .chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--navy);max-width:100%;text-align:left}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .answer{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .answer-head{padding:16px 18px;background:#f8fafd;border-bottom:1px solid var(--line)}
+  .answer-head .q{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  .answer-head .h{font-size:19px;font-weight:700;margin-top:7px;line-height:1.35;letter-spacing:-.01em}
+  .answer-body{padding:18px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fff}
+  .tile .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .tile .v{font-size:19px;font-weight:700;margin-top:5px}
+  .tile.bad .v{color:var(--bad)} .tile.good .v{color:var(--good)}
+  .tile .n{font-size:12px;color:var(--muted);margin-top:2px}
+  .note{border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+  .note.guard{background:var(--warn-soft);border:1px solid #f2ddb8;color:#5c3a05}
+  .note.action{background:var(--accent-soft);border:1px solid #cddbf8;color:#12306e}
+  .note b{font-weight:700}
+  .note .lbl{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin-bottom:4px;opacity:.85}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;background:#fafbfd}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .neg{color:var(--bad);font-weight:650}
+  .pos{color:var(--good);font-weight:650}
+  .muted{color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chart{width:100%;min-width:560px;height:auto;display:block}
+  .chart-hint{display:none;font-size:12px;color:var(--muted);margin-top:6px}
+  @media (max-width:760px){ .chart-hint{display:block} }
+  #chartSuburb,#chartChannel,#ansChart{overflow-x:auto;overflow-y:hidden}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+  .upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .field{border:1px dashed #b9c4d6;border-radius:10px;padding:13px;background:#fbfcfe}
+  .field label{display:block;font-weight:700;font-size:13px;margin-bottom:3px}
+  .field .cols{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.45;margin-bottom:9px;word-break:break-word}
+  .field input[type=file]{font-size:12.5px;width:100%}
+  .field .state{font-size:12.5px;margin-top:7px}
+  .field.ok{border-color:#b7e0c4;background:#f6fdf8}
+  .field.err{border-color:#f0b8b3;background:#fdf7f7}
+  .checks{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+  .checks li{display:flex;gap:10px;font-size:13.5px;align-items:flex-start}
+  .checks .tick{flex:0 0 18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+  .tick.ok{background:var(--good-soft);color:var(--good)}
+  .tick.flag{background:var(--warn-soft);color:var(--warn)}
+  .tick.bad{background:var(--bad-soft);color:var(--bad)}
+  footer.foot{margin-top:26px;color:var(--muted);font-size:12.5px;line-height:1.65}
+  footer.foot h3{font-size:13px;color:var(--ink);margin:18px 0 6px}
+  footer.foot ul{margin:6px 0 0;padding-left:18px}
+  .hidden{display:none !important}
+  .scroll{overflow-x:auto}
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .two,.upload-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    header.top h1{font-size:22px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .tiles{grid-template-columns:1fr}
+    .top-badges{align-items:flex-start}
+    .asat{text-align:left}
+  }
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <div class="brand">NahaLabs</div>
+      <h1>Paperwork-to-Profit — freight loads</h1>
+      <div class="sub">Where a Gauteng freight operator loses money between the signed proof of delivery and the bank: loads delivered but never invoiced, loads that cost more than the quoted rate, and the routes that only look busy. Built from the operator's own exports.</div>
+    </div>
+    <div class="top-badges">
+      <span class="badge demo" id="dataBadge"><span class="dot"></span><span id="dataBadgeText">Demo workspace · fictional data</span></span>
+      <div class="asat" id="asAt">Records to —</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <button class="btn primary" id="btnUpload">Load your own exports</button>
+    <button class="btn" id="btnSample">Back to sample data</button>
+    <span class="muted" id="sourceNote" style="font-size:13px">Showing the built-in sample: two CSV exports, 90 days, fictional.</span>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Headline figures"></section>
+
+  <section class="card" id="questions">
+    <h2>Four questions this workspace answers</h2>
+    <div class="lead">Every figure below is calculated from the two exports: the waybill sheet and the costs read out of the scanned documents. Nothing is estimated, averaged in or guessed.</div>
+    <div class="chips" id="chips" role="group" aria-label="Questions"></div>
+    <div class="answer">
+      <div class="answer-head">
+        <div class="q" id="ansQ">Question</div>
+        <div class="h" id="ansHead">—</div>
+      </div>
+      <div class="answer-body">
+        <div class="tiles" id="ansTiles"></div>
+        <div id="ansChart"></div>
+        <div class="chart-hint">Scroll the chart sideways to see the value labels.</div>
+        <div class="note guard" id="ansGuard"></div>
+        <div class="note action" id="ansAction"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>What each route makes after the costs in the documents</h2>
+      <div class="lead">Net is the money the waybill brought in minus diesel, tolls, standing time and subcontractor bills for that waybill. Red bars lose money on the route.</div>
+      <div id="chartRoute"></div>
+      <div class="chart-hint">Scroll the chart sideways to see the value labels.</div>
+      <div class="legend"><span><i style="background:var(--good)"></i>Route keeps money</span><span><i style="background:var(--bad)"></i>Route loses money</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Route by route</h2>
+    <div class="lead">Revenue is the invoice where one exists, and the quoted rate where the load is not invoiced yet. Loads with no extracted document are left out of the money columns and counted in the last column.</div>
+    <div class="scroll"><table id="tblRoutes"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Who is costing more than the quoted rate</h2>
+    <div class="lead">Subcontractor, driver or fleet, with the loads whose extracted costs came to more than the rate quoted to the client.</div>
+    <div class="scroll"><table id="tblCarriers"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Delivered with a signed POD, still not invoiced</h2>
+    <div class="lead" id="unbilledLead">Loads marked as delivered with a POD on record, where nothing has been invoiced yet, measured against the last dispatch date in the export.</div>
+    <div class="scroll"><table id="tblUnbilled"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Documents read badly, needing a person to check</h2>
+    <div class="lead">Scans whose extraction confidence came back below 0.85. Their costs are included in the totals above, flagged here rather than silently trusted.</div>
+    <div class="scroll"><table id="tblLow"></table></div>
+    <div class="note guard" id="lowNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>Data checks</h2>
+    <div class="lead">What the exports do and do not support. These checks run on every load, including your own files.</div>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="card hidden" id="uploadCard">
+    <h2>Load your own exports</h2>
+    <div class="lead">Two CSVs, same columns as the sample. Nothing leaves this browser: the files are read here and never uploaded anywhere.</div>
+    <div class="upload-grid">
+      <div class="field" id="f-ship">
+        <label for="in-ship">shipments_revenue.csv</label>
+        <div class="cols">waybill_id, dispatch_date, corridor, client_type, quoted_rate_zar, pod_received, billed_status, invoice_amount_zar, carrier_or_driver</div>
+        <input type="file" id="in-ship" accept=".csv,text/csv">
+        <div class="state muted">Not loaded — using sample</div>
+      </div>
+      <div class="field" id="f-docs">
+        <label for="in-docs">extracted_pdf_costs.csv</label>
+        <div class="cols">doc_id, waybill_id, source_doc_type, supplier_name, extracted_diesel_zar, extracted_tolls_zar, extracted_subcontractor_zar, extracted_standing_time_zar, extraction_confidence</div>
+        <input type="file" id="in-docs" accept=".csv,text/csv">
+        <div class="state muted">Not loaded — using sample</div>
+      </div>
+    </div>
+    <div class="note action" style="margin-top:16px">
+      <span class="lbl">How it reads your files</span>
+      Column names are matched loosely: spaces, capitals and underscores do not matter, and a few common aliases are accepted (for example waybill for waybill_id, invoice_amount for invoice_amount_zar). A file missing a required column is rejected with the column named, rather than half-read. Amounts may be written as 12000, R12 000 or 12000.00.
+    </div>
+  </section>
+
+  <footer class="foot">
+    <h3>How the numbers are calculated</h3>
+    <ul>
+      <li>A load's cost = diesel + tolls + subcontractor + standing time, added up from every extracted document that carries its waybill number. Nothing is spread across loads.</li>
+      <li>Revenue for a load = the invoice amount where one exists, and the quoted rate where it does not. Both are shown separately in the route table so the two are never confused.</li>
+      <li>Net per route = revenue − extracted costs, for loads that have at least one extracted document. A load with no document is left out and counted, so a missing scan never reads as a free trip.</li>
+      <li>Costs above the quoted rate compare a load's extracted costs against the rate quoted to the client on that same waybill. They are not compared against an invoice.</li>
+      <li>Unbilled value uses the quoted rate on the waybill, because no invoice exists yet. It is what the load was sold for, not what it will finally be invoiced at.</li>
+      <li>Fleet loads carry diesel and tolls only. Driver wages, maintenance, finance and licensing are not in these documents, so a fleet route's margin here is higher than its real profit. It is margin on the paperwork, not company profit.</li>
+      <li>Nothing on this page is estimated, modelled or generated. Where a figure cannot be calculated from the exports, the page names the missing field instead of filling it in.</li>
+    </ul>
+    <h3>What this page is, and what it is not</h3>
+    <ul>
+      <li>This page is the analysis half of the pipeline: it reads the two CSVs and answers the four questions in the browser, with no server and no login.</li>
+      <li>Turning a scanned POD or a supplier invoice into those two CSVs is the other half, and it needs a Python service running Docling. That step cannot run on free static hosting, and this page does not pretend to do it: it starts from the CSVs the extractor produces.</li>
+      <li>The built-in sample is fictional data for one Gauteng freight operator: 90 days, five routes, five vehicles and two linehaul subcontractors. Names and amounts are invented to be realistic, and labelled as such at the top of the page.</li>
+      <li>Loading your own exports replaces the sample in the browser. Nothing is uploaded, stored or sent anywhere.</li>
+    </ul>
+    <div style="margin-top:16px">NahaLabs · Paperwork-to-Profit · built from the Docling + Lumen freight build spec.</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+var SAMPLE = {
+  shipments: "waybill_id,dispatch_date,corridor,client_type,quoted_rate_zar,pod_received,billed_status,invoice_amount_zar,carrier_or_driver\nWB-4401,2026-10-25,JHB_to_PE,General_Cargo,28200,False,In_Transit,0,Fleet_Actros_02\nWB-4402,2026-12-09,JHB_to_CPT,Bulk_Liquid,28100,True,Invoiced_Outstanding,28100,Linehaul_Subcontractor_B\nWB-4403,2026-11-24,JHB_to_Nelspruit,General_Cargo,12500,True,Invoiced_Paid,12500,Linehaul_Subcontractor_A\nWB-4404,2026-12-19,JHB_to_Bloemfontein,Bulk_Liquid,13900,True,Invoiced_Paid,14000,Linehaul_Subcontractor_B\nWB-4405,2026-10-24,JHB_to_CPT,Retail_Distribution,31600,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4406,2026-12-01,JHB_to_PE,Retail_Distribution,29000,True,Invoiced_Paid,29000,Linehaul_Subcontractor_B\nWB-4407,2026-10-25,JHB_to_DBN,Bulk_Liquid,21300,True,Invoiced_Paid,21300,Fleet_Actros_02\nWB-4408,2026-12-12,JHB_to_CPT,Bulk_Liquid,38200,True,Invoiced_Paid,38200,Fleet_Actros_01\nWB-4409,2026-12-26,JHB_to_DBN,General_Cargo,16400,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4410,2026-12-02,JHB_to_PE,Retail_Distribution,22000,True,Unbilled_POD_Pending,0,Fleet_Actros_03\nWB-4411,2026-12-20,JHB_to_CPT,Retail_Distribution,39500,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4412,2026-11-07,JHB_to_DBN,Bulk_Liquid,19100,True,Invoiced_Paid,19100,Linehaul_Subcontractor_B\nWB-4413,2026-12-08,JHB_to_PE,Cold_Chain,27300,True,Invoiced_Paid,27300,Fleet_Actros_01\nWB-4414,2026-10-26,JHB_to_CPT,Cold_Chain,24400,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4415,2026-12-23,JHB_to_PE,Bulk_Liquid,19100,True,Invoiced_Paid,19100,Fleet_Actros_03\nWB-4416,2026-12-07,JHB_to_Bloemfontein,General_Cargo,16700,True,Invoiced_Outstanding,16700,Linehaul_Subcontractor_B\nWB-4417,2026-12-24,JHB_to_CPT,Bulk_Liquid,41300,True,Invoiced_Paid,41300,Linehaul_Subcontractor_A\nWB-4418,2026-10-08,JHB_to_Bloemfontein,Retail_Distribution,19000,True,Invoiced_Paid,19000,Fleet_Actros_03\nWB-4419,2026-12-24,JHB_to_PE,General_Cargo,21000,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4420,2026-11-04,JHB_to_PE,Retail_Distribution,22300,True,Invoiced_Paid,22300,Fleet_Actros_03\nWB-4421,2026-11-07,JHB_to_Nelspruit,Bulk_Liquid,17900,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4422,2026-12-17,JHB_to_CPT,Cold_Chain,26200,True,Invoiced_Paid,26200,Linehaul_Subcontractor_A\nWB-4423,2026-12-04,JHB_to_DBN,Retail_Distribution,18800,True,Invoiced_Paid,18800,Fleet_Actros_01\nWB-4424,2026-10-24,JHB_to_Bloemfontein,Retail_Distribution,20100,False,Not_Delivered,0,Fleet_Actros_04\nWB-4425,2026-10-12,JHB_to_Bloemfontein,Cold_Chain,14000,True,Invoiced_Outstanding,14000,Fleet_Actros_04\nWB-4426,2026-11-03,JHB_to_Bloemfontein,Retail_Distribution,14100,True,Invoiced_Paid,14100,Fleet_Actros_01\nWB-4427,2026-12-03,JHB_to_DBN,Bulk_Liquid,17300,True,Invoiced_Paid,17400,Fleet_Actros_01\nWB-4428,2026-11-05,JHB_to_PE,General_Cargo,24100,True,Invoiced_Paid,24100,Fleet_Actros_02\nWB-4429,2026-10-06,JHB_to_CPT,Retail_Distribution,37000,True,Invoiced_Outstanding,37000,Linehaul_Subcontractor_B\nWB-4430,2026-10-15,JHB_to_CPT,Bulk_Liquid,31100,False,Not_Delivered,0,Linehaul_Subcontractor_B\nWB-4431,2026-11-16,JHB_to_CPT,Cold_Chain,24700,False,In_Transit,0,Fleet_Actros_01\nWB-4432,2026-11-24,JHB_to_CPT,Cold_Chain,41600,True,Invoiced_Paid,40100,Fleet_Actros_01\nWB-4433,2026-12-05,JHB_to_PE,Bulk_Liquid,23000,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4434,2026-10-21,JHB_to_CPT,Retail_Distribution,37800,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_A\nWB-4435,2026-10-12,JHB_to_CPT,General_Cargo,40400,True,Invoiced_Paid,40400,Linehaul_Subcontractor_A\nWB-4436,2026-12-19,JHB_to_Nelspruit,General_Cargo,16900,True,Invoiced_Paid,16900,Fleet_Actros_01\nWB-4437,2026-11-05,JHB_to_Bloemfontein,Retail_Distribution,15800,True,Invoiced_Paid,15800,Fleet_Actros_01\nWB-4438,2026-12-25,JHB_to_CPT,Retail_Distribution,38900,True,Invoiced_Paid,38400,Linehaul_Subcontractor_A\nWB-4439,2026-10-23,JHB_to_CPT,Cold_Chain,25900,True,Invoiced_Paid,25900,Linehaul_Subcontractor_A\nWB-4440,2026-12-19,JHB_to_CPT,Bulk_Liquid,29700,True,Invoiced_Paid,29700,Linehaul_Subcontractor_A\nWB-4441,2026-11-12,JHB_to_Nelspruit,Bulk_Liquid,17400,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4442,2026-12-07,JHB_to_Nelspruit,Bulk_Liquid,10100,True,Invoiced_Paid,10100,Linehaul_Subcontractor_A\nWB-4443,2026-11-12,JHB_to_PE,Retail_Distribution,24900,True,Invoiced_Paid,24900,Fleet_Actros_04\nWB-4444,2026-12-27,JHB_to_Bloemfontein,General_Cargo,20300,True,Invoiced_Paid,20300,Fleet_Actros_01\nWB-4445,2026-11-26,JHB_to_CPT,General_Cargo,37200,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_A\nWB-4446,2026-10-05,JHB_to_Nelspruit,Retail_Distribution,12500,True,Invoiced_Paid,12500,Linehaul_Subcontractor_A\nWB-4447,2026-11-07,JHB_to_Nelspruit,Bulk_Liquid,13500,True,Invoiced_Paid,13500,Linehaul_Subcontractor_B\nWB-4448,2026-12-02,JHB_to_DBN,Bulk_Liquid,18300,False,In_Transit,0,Fleet_Actros_03\nWB-4449,2026-11-17,JHB_to_DBN,Bulk_Liquid,24400,True,Invoiced_Paid,24400,Linehaul_Subcontractor_B\nWB-4450,2026-11-16,JHB_to_CPT,Bulk_Liquid,27300,True,Invoiced_Paid,27300,Linehaul_Subcontractor_B\nWB-4451,2026-11-29,JHB_to_PE,Cold_Chain,27400,False,In_Transit,0,Fleet_Actros_04\nWB-4452,2026-10-23,JHB_to_Nelspruit,General_Cargo,11600,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4453,2026-10-30,JHB_to_DBN,Cold_Chain,15100,True,Invoiced_Paid,15100,Fleet_Actros_01\nWB-4454,2026-11-09,JHB_to_DBN,Retail_Distribution,18500,True,Unbilled_POD_Pending,0,Fleet_Actros_03\nWB-4455,2026-12-16,JHB_to_Nelspruit,General_Cargo,13800,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4456,2026-11-04,JHB_to_Bloemfontein,Retail_Distribution,19900,True,Invoiced_Paid,19900,Fleet_Actros_04\nWB-4457,2026-11-23,JHB_to_Nelspruit,Bulk_Liquid,10900,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4458,2026-11-21,JHB_to_Nelspruit,Bulk_Liquid,15200,True,Invoiced_Paid,15200,Fleet_Actros_01\nWB-4459,2026-12-10,JHB_to_PE,Bulk_Liquid,28900,True,Invoiced_Paid,29100,Fleet_Actros_02\nWB-4460,2026-12-03,JHB_to_CPT,Retail_Distribution,38100,True,Invoiced_Paid,38100,Linehaul_Subcontractor_A\nWB-4461,2026-10-06,JHB_to_Nelspruit,General_Cargo,12700,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4462,2026-10-18,JHB_to_CPT,Retail_Distribution,25200,True,Invoiced_Outstanding,25200,Linehaul_Subcontractor_A\nWB-4463,2026-10-12,JHB_to_Bloemfontein,Cold_Chain,15400,True,Invoiced_Paid,15400,Fleet_Actros_04\nWB-4464,2026-10-17,JHB_to_Nelspruit,General_Cargo,15600,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4465,2026-11-05,JHB_to_Nelspruit,General_Cargo,9900,True,Invoiced_Paid,9900,Fleet_Actros_01\nWB-4466,2026-10-16,JHB_to_CPT,Bulk_Liquid,34500,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4467,2026-12-05,JHB_to_Nelspruit,Retail_Distribution,13100,True,Invoiced_Paid,13000,Linehaul_Subcontractor_B\nWB-4468,2026-10-23,JHB_to_PE,Bulk_Liquid,20600,True,Invoiced_Outstanding,20600,Fleet_Actros_02\nWB-4469,2026-12-26,JHB_to_Nelspruit,Cold_Chain,9600,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4470,2026-10-30,JHB_to_PE,Cold_Chain,24300,True,Invoiced_Paid,24300,Linehaul_Subcontractor_B\nWB-4471,2026-12-27,JHB_to_PE,General_Cargo,18600,True,Invoiced_Paid,18600,Fleet_Actros_02\nWB-4472,2026-10-25,JHB_to_Bloemfontein,Bulk_Liquid,19200,True,Invoiced_Paid,19200,Fleet_Actros_04\nWB-4473,2026-10-08,JHB_to_PE,Retail_Distribution,28700,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4474,2026-12-11,JHB_to_PE,General_Cargo,26300,True,Invoiced_Paid,26300,Fleet_Actros_04\nWB-4475,2026-10-18,JHB_to_DBN,General_Cargo,18500,True,Invoiced_Paid,18500,Fleet_Actros_03\nWB-4476,2026-12-09,JHB_to_CPT,Retail_Distribution,32800,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_A\nWB-4477,2026-10-31,JHB_to_DBN,General_Cargo,14100,True,Invoiced_Outstanding,14100,Fleet_Actros_02\nWB-4478,2026-12-14,JHB_to_Nelspruit,Bulk_Liquid,11200,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4479,2026-11-19,JHB_to_Nelspruit,General_Cargo,16800,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4480,2026-10-01,JHB_to_PE,Cold_Chain,24900,True,Invoiced_Paid,24900,Linehaul_Subcontractor_B\nWB-4481,2026-11-26,JHB_to_Nelspruit,General_Cargo,15600,True,Invoiced_Paid,15600,Fleet_Actros_01\nWB-4482,2026-11-25,JHB_to_Bloemfontein,Retail_Distribution,16500,True,Invoiced_Paid,16500,Fleet_Actros_03\nWB-4483,2026-11-17,JHB_to_Bloemfontein,Retail_Distribution,12300,False,Not_Delivered,0,Fleet_Actros_03\nWB-4484,2026-11-10,JHB_to_PE,Cold_Chain,19500,True,Invoiced_Outstanding,19500,Fleet_Actros_03\nWB-4485,2026-12-11,JHB_to_PE,General_Cargo,28500,True,Unbilled_POD_Pending,0,Fleet_Actros_03\nWB-4486,2026-11-14,JHB_to_DBN,General_Cargo,19700,True,Invoiced_Outstanding,19700,Fleet_Actros_02\nWB-4487,2026-11-07,JHB_to_Bloemfontein,Retail_Distribution,15700,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4488,2026-12-18,JHB_to_PE,Cold_Chain,29700,True,Unbilled_POD_Pending,0,Fleet_Actros_04\nWB-4489,2026-10-28,JHB_to_Nelspruit,Cold_Chain,15300,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4490,2026-10-29,JHB_to_CPT,Cold_Chain,36600,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4491,2026-10-26,JHB_to_DBN,General_Cargo,19100,True,Unbilled_POD_Pending,0,Fleet_Actros_04\nWB-4492,2026-11-27,JHB_to_DBN,Retail_Distribution,18900,True,Invoiced_Paid,18900,Fleet_Actros_03\nWB-4493,2026-10-06,JHB_to_Nelspruit,Retail_Distribution,14400,True,Invoiced_Paid,14400,Linehaul_Subcontractor_B\nWB-4494,2026-11-15,JHB_to_Nelspruit,Retail_Distribution,11900,True,Invoiced_Paid,11900,Linehaul_Subcontractor_A\nWB-4495,2026-12-27,JHB_to_PE,Cold_Chain,27200,True,Unbilled_POD_Pending,0,Fleet_Actros_04\nWB-4496,2026-12-20,JHB_to_CPT,Retail_Distribution,42000,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4497,2026-12-17,JHB_to_PE,Bulk_Liquid,22200,True,Invoiced_Paid,22200,Fleet_Actros_03\nWB-4498,2026-11-10,JHB_to_PE,Retail_Distribution,23600,True,Invoiced_Paid,23000,Linehaul_Subcontractor_B\nWB-4499,2026-12-28,JHB_to_CPT,General_Cargo,40700,True,Invoiced_Outstanding,40700,Linehaul_Subcontractor_B\nWB-4500,2026-12-11,JHB_to_PE,General_Cargo,21500,True,Invoiced_Paid,21400,Linehaul_Subcontractor_B\nWB-4501,2026-12-10,JHB_to_CPT,Cold_Chain,37400,True,Invoiced_Paid,37400,Linehaul_Subcontractor_B\nWB-4502,2026-11-30,JHB_to_PE,Cold_Chain,21400,True,Invoiced_Paid,21400,Fleet_Actros_02\nWB-4503,2026-11-27,JHB_to_PE,Bulk_Liquid,26100,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4504,2026-10-27,JHB_to_CPT,Cold_Chain,39300,True,Invoiced_Paid,39300,Linehaul_Subcontractor_A\nWB-4505,2026-12-19,JHB_to_PE,Bulk_Liquid,29400,True,Invoiced_Outstanding,29400,Fleet_Actros_02\nWB-4506,2026-10-17,JHB_to_CPT,Bulk_Liquid,38300,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_A\nWB-4507,2026-11-23,JHB_to_CPT,Bulk_Liquid,28100,True,Invoiced_Paid,28100,Linehaul_Subcontractor_B\nWB-4508,2026-12-22,JHB_to_Bloemfontein,Bulk_Liquid,17800,True,Invoiced_Outstanding,17800,Fleet_Actros_03\nWB-4509,2026-10-19,JHB_to_CPT,Bulk_Liquid,27600,True,Invoiced_Paid,27600,Linehaul_Subcontractor_A\nWB-4510,2026-11-08,JHB_to_Bloemfontein,Cold_Chain,12900,True,Invoiced_Paid,12900,Fleet_Actros_03\nWB-4511,2026-12-12,JHB_to_Bloemfontein,General_Cargo,14900,True,Invoiced_Paid,14900,Fleet_Actros_03\nWB-4512,2026-10-02,JHB_to_CPT,Bulk_Liquid,24800,True,Invoiced_Outstanding,24800,Linehaul_Subcontractor_A\nWB-4513,2026-10-15,JHB_to_PE,Cold_Chain,19700,True,Invoiced_Paid,19700,Fleet_Actros_01\nWB-4514,2026-10-10,JHB_to_Nelspruit,Retail_Distribution,12800,True,Invoiced_Paid,12800,Fleet_Actros_01\nWB-4515,2026-12-04,JHB_to_Nelspruit,Cold_Chain,11000,True,Invoiced_Outstanding,11000,Linehaul_Subcontractor_A\nWB-4516,2026-11-28,JHB_to_Nelspruit,Retail_Distribution,17100,False,In_Transit,0,Fleet_Actros_01\nWB-4517,2026-12-24,JHB_to_PE,Cold_Chain,24800,True,Invoiced_Paid,24800,Fleet_Actros_01\nWB-4518,2026-11-03,JHB_to_CPT,Cold_Chain,39300,True,Invoiced_Paid,39300,Linehaul_Subcontractor_A\nWB-4519,2026-12-21,JHB_to_Bloemfontein,General_Cargo,16100,True,Invoiced_Paid,15500,Linehaul_Subcontractor_B\nWB-4520,2026-12-19,JHB_to_DBN,Cold_Chain,24400,True,Invoiced_Paid,24400,Fleet_Actros_01\nWB-4521,2026-12-02,JHB_to_CPT,Retail_Distribution,32300,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_A\nWB-4522,2026-10-14,JHB_to_DBN,Bulk_Liquid,18700,True,Invoiced_Outstanding,18700,Fleet_Actros_02\nWB-4523,2026-11-14,JHB_to_CPT,Cold_Chain,24400,True,Invoiced_Paid,24400,Fleet_Actros_01\nWB-4524,2026-11-07,JHB_to_Nelspruit,Cold_Chain,11300,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4525,2026-12-09,JHB_to_Bloemfontein,Cold_Chain,13800,True,Invoiced_Paid,13800,Fleet_Actros_02\nWB-4526,2026-10-04,JHB_to_Bloemfontein,Bulk_Liquid,15800,True,Invoiced_Paid,16400,Fleet_Actros_04\nWB-4527,2026-11-19,JHB_to_Bloemfontein,General_Cargo,18300,True,Invoiced_Paid,18300,Fleet_Actros_03\nWB-4528,2026-12-14,JHB_to_PE,Bulk_Liquid,20500,True,Invoiced_Paid,20500,Fleet_Actros_04\nWB-4529,2026-10-07,JHB_to_PE,General_Cargo,19300,True,Invoiced_Paid,19300,Linehaul_Subcontractor_B\nWB-4530,2026-12-03,JHB_to_CPT,Cold_Chain,30900,False,In_Transit,0,Linehaul_Subcontractor_B\nWB-4531,2026-12-20,JHB_to_Nelspruit,General_Cargo,12800,True,Invoiced_Paid,12800,Linehaul_Subcontractor_A\nWB-4532,2026-11-02,JHB_to_DBN,Bulk_Liquid,23800,True,Invoiced_Outstanding,23800,Fleet_Actros_01\nWB-4533,2026-11-26,JHB_to_CPT,Bulk_Liquid,41900,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4534,2026-11-15,JHB_to_Bloemfontein,Retail_Distribution,13100,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4535,2026-11-12,JHB_to_Nelspruit,General_Cargo,15000,True,Invoiced_Paid,15000,Linehaul_Subcontractor_B\nWB-4536,2026-11-22,JHB_to_CPT,Bulk_Liquid,29800,True,Invoiced_Outstanding,29800,Linehaul_Subcontractor_A\nWB-4537,2026-11-07,JHB_to_Nelspruit,Cold_Chain,16800,True,Invoiced_Paid,16800,Linehaul_Subcontractor_B\nWB-4538,2026-11-21,JHB_to_DBN,Cold_Chain,14900,True,Invoiced_Paid,14900,Linehaul_Subcontractor_B\nWB-4539,2026-12-26,JHB_to_PE,General_Cargo,23300,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4540,2026-11-05,JHB_to_Bloemfontein,Cold_Chain,16900,True,Invoiced_Paid,16900,Fleet_Actros_03\nWB-4541,2026-11-04,JHB_to_CPT,Bulk_Liquid,30400,True,Invoiced_Paid,31100,Linehaul_Subcontractor_A\nWB-4542,2026-12-22,JHB_to_Nelspruit,General_Cargo,10300,True,Invoiced_Outstanding,10300,Linehaul_Subcontractor_B\nWB-4543,2026-12-21,JHB_to_PE,General_Cargo,19000,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4544,2026-12-04,JHB_to_Bloemfontein,Cold_Chain,12400,True,Invoiced_Paid,12400,Linehaul_Subcontractor_B\nWB-4545,2026-10-02,JHB_to_DBN,Bulk_Liquid,24000,True,Invoiced_Paid,24000,Fleet_Actros_01\nWB-4546,2026-10-03,JHB_to_Nelspruit,Bulk_Liquid,16100,True,Invoiced_Paid,16100,Linehaul_Subcontractor_A\nWB-4547,2026-12-06,JHB_to_Nelspruit,Retail_Distribution,10800,True,Invoiced_Paid,10800,Linehaul_Subcontractor_A\nWB-4548,2026-10-05,JHB_to_CPT,Bulk_Liquid,30400,True,Invoiced_Paid,30400,Fleet_Actros_01\nWB-4549,2026-11-14,JHB_to_Nelspruit,General_Cargo,16000,True,Invoiced_Paid,16000,Fleet_Actros_01\nWB-4550,2026-11-15,JHB_to_Nelspruit,Bulk_Liquid,10000,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4551,2026-11-29,JHB_to_Nelspruit,Cold_Chain,17500,True,Invoiced_Paid,17500,Linehaul_Subcontractor_A\nWB-4552,2026-10-31,JHB_to_Nelspruit,Cold_Chain,11800,True,Invoiced_Paid,11800,Linehaul_Subcontractor_A\nWB-4553,2026-12-06,JHB_to_DBN,General_Cargo,22000,True,Invoiced_Paid,22000,Fleet_Actros_01\nWB-4554,2026-11-07,JHB_to_DBN,Cold_Chain,23400,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4555,2026-11-26,JHB_to_Bloemfontein,Cold_Chain,16200,True,Unbilled_POD_Pending,0,Fleet_Actros_03\nWB-4556,2026-10-13,JHB_to_CPT,Retail_Distribution,31400,True,Invoiced_Paid,31000,Linehaul_Subcontractor_B\nWB-4557,2026-11-04,JHB_to_Bloemfontein,Retail_Distribution,16400,True,Invoiced_Paid,16400,Fleet_Actros_03\nWB-4558,2026-11-07,JHB_to_CPT,Retail_Distribution,29500,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4559,2026-12-27,JHB_to_DBN,Cold_Chain,23000,True,Invoiced_Outstanding,23000,Fleet_Actros_01\nWB-4560,2026-10-30,JHB_to_DBN,Bulk_Liquid,14600,True,Invoiced_Paid,14600,Fleet_Actros_01\nWB-4561,2026-12-14,JHB_to_PE,General_Cargo,26900,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4562,2026-10-29,JHB_to_Nelspruit,Cold_Chain,13900,False,In_Transit,0,Linehaul_Subcontractor_A\nWB-4563,2026-11-04,JHB_to_DBN,Cold_Chain,18800,True,Invoiced_Paid,18800,Fleet_Actros_01\nWB-4564,2026-11-08,JHB_to_Bloemfontein,Bulk_Liquid,16600,True,Invoiced_Paid,16600,Linehaul_Subcontractor_B\nWB-4565,2026-12-27,JHB_to_Nelspruit,Retail_Distribution,14600,True,Invoiced_Outstanding,14600,Fleet_Actros_01\nWB-4566,2026-12-08,JHB_to_Bloemfontein,Retail_Distribution,16800,True,Invoiced_Outstanding,16800,Fleet_Actros_01\nWB-4567,2026-11-19,JHB_to_CPT,Cold_Chain,27700,True,Invoiced_Paid,27700,Fleet_Actros_01\nWB-4568,2026-10-25,JHB_to_CPT,Retail_Distribution,28400,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4569,2026-11-06,JHB_to_Bloemfontein,Retail_Distribution,17700,True,Invoiced_Outstanding,17700,Fleet_Actros_02\nWB-4570,2026-12-01,JHB_to_PE,Cold_Chain,20400,True,Invoiced_Outstanding,20400,Fleet_Actros_04\nWB-4571,2026-10-26,JHB_to_Nelspruit,Retail_Distribution,15100,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4572,2026-11-06,JHB_to_DBN,Cold_Chain,15100,True,Invoiced_Paid,15100,Fleet_Actros_04\nWB-4573,2026-10-27,JHB_to_PE,General_Cargo,22400,True,Invoiced_Paid,22400,Fleet_Actros_01\nWB-4574,2026-12-17,JHB_to_Bloemfontein,Bulk_Liquid,19600,True,Invoiced_Paid,19900,Fleet_Actros_02\nWB-4575,2026-12-18,JHB_to_Bloemfontein,Bulk_Liquid,18300,True,Invoiced_Paid,18300,Linehaul_Subcontractor_B\nWB-4576,2026-11-13,JHB_to_DBN,General_Cargo,15400,True,Invoiced_Paid,15400,Fleet_Actros_02\nWB-4577,2026-12-28,JHB_to_PE,General_Cargo,26300,True,Invoiced_Paid,26300,Fleet_Actros_03\nWB-4578,2026-12-29,JHB_to_DBN,Cold_Chain,18900,True,Invoiced_Paid,18900,Fleet_Actros_02\nWB-4579,2026-10-09,JHB_to_DBN,General_Cargo,15700,True,Invoiced_Outstanding,15700,Fleet_Actros_04\nWB-4580,2026-12-25,JHB_to_Nelspruit,Cold_Chain,11000,True,Invoiced_Paid,11000,Linehaul_Subcontractor_A\nWB-4581,2026-10-05,JHB_to_PE,General_Cargo,20900,True,Invoiced_Paid,20900,Fleet_Actros_02\nWB-4582,2026-12-25,JHB_to_PE,Retail_Distribution,26100,True,Unbilled_POD_Pending,0,Fleet_Actros_04\nWB-4583,2026-12-27,JHB_to_CPT,Retail_Distribution,26600,False,In_Transit,0,Linehaul_Subcontractor_A\nWB-4584,2026-12-29,JHB_to_PE,Retail_Distribution,29000,True,Invoiced_Paid,29100,Linehaul_Subcontractor_B\nWB-4585,2026-10-26,JHB_to_DBN,General_Cargo,19900,True,Invoiced_Outstanding,19900,Fleet_Actros_01\nWB-4586,2026-12-25,JHB_to_Nelspruit,General_Cargo,12900,True,Invoiced_Paid,12500,Linehaul_Subcontractor_B\nWB-4587,2026-12-14,JHB_to_Bloemfontein,Retail_Distribution,17700,True,Invoiced_Paid,17700,Linehaul_Subcontractor_B\nWB-4588,2026-10-24,JHB_to_Nelspruit,Retail_Distribution,13300,True,Invoiced_Paid,13300,Linehaul_Subcontractor_A\nWB-4589,2026-11-09,JHB_to_Nelspruit,General_Cargo,17100,True,Invoiced_Paid,17100,Linehaul_Subcontractor_A\nWB-4590,2026-10-01,JHB_to_DBN,Cold_Chain,18700,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4591,2026-10-09,JHB_to_Bloemfontein,Retail_Distribution,16500,False,In_Transit,0,Fleet_Actros_01\nWB-4592,2026-12-01,JHB_to_DBN,General_Cargo,23800,True,Invoiced_Paid,23800,Fleet_Actros_03\nWB-4593,2026-10-12,JHB_to_Nelspruit,Retail_Distribution,17900,True,Invoiced_Paid,17900,Linehaul_Subcontractor_A\nWB-4594,2026-12-05,JHB_to_Nelspruit,Cold_Chain,11000,True,Invoiced_Paid,11000,Fleet_Actros_01\nWB-4595,2026-12-05,JHB_to_PE,General_Cargo,25400,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4596,2026-12-17,JHB_to_Nelspruit,General_Cargo,12500,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4597,2026-10-09,JHB_to_DBN,General_Cargo,21500,False,Not_Delivered,0,Fleet_Actros_02\nWB-4598,2026-11-09,JHB_to_DBN,General_Cargo,14900,True,Invoiced_Paid,14900,Fleet_Actros_02\nWB-4599,2026-12-23,JHB_to_CPT,General_Cargo,29300,True,Invoiced_Paid,29300,Linehaul_Subcontractor_B\nWB-4600,2026-11-19,JHB_to_Nelspruit,Cold_Chain,12500,True,Invoiced_Paid,12500,Linehaul_Subcontractor_B\nWB-4601,2026-11-28,JHB_to_Bloemfontein,Cold_Chain,17900,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4602,2026-12-21,JHB_to_Bloemfontein,Retail_Distribution,17400,True,Invoiced_Paid,17400,Fleet_Actros_01\nWB-4603,2026-11-13,JHB_to_CPT,Cold_Chain,32600,True,Invoiced_Outstanding,32600,Linehaul_Subcontractor_A\nWB-4604,2026-10-23,JHB_to_Nelspruit,Cold_Chain,13100,True,Invoiced_Paid,13100,Linehaul_Subcontractor_A\nWB-4605,2026-10-19,JHB_to_Bloemfontein,Bulk_Liquid,17700,False,In_Transit,0,Fleet_Actros_04\nWB-4606,2026-11-30,JHB_to_CPT,Cold_Chain,27300,True,Invoiced_Paid,27300,Linehaul_Subcontractor_A\nWB-4607,2026-12-26,JHB_to_Nelspruit,Bulk_Liquid,15900,True,Invoiced_Paid,15900,Linehaul_Subcontractor_B\nWB-4608,2026-12-15,JHB_to_CPT,General_Cargo,27600,True,Invoiced_Outstanding,27600,Fleet_Actros_01\nWB-4609,2026-10-15,JHB_to_Bloemfontein,General_Cargo,13600,True,Invoiced_Paid,13600,Fleet_Actros_02\nWB-4610,2026-11-10,JHB_to_Bloemfontein,Cold_Chain,16200,False,Not_Delivered,0,Fleet_Actros_02\nWB-4611,2026-12-19,JHB_to_DBN,Cold_Chain,21900,True,Invoiced_Paid,21900,Fleet_Actros_01\nWB-4612,2026-12-16,JHB_to_CPT,Retail_Distribution,26700,True,Invoiced_Outstanding,26700,Linehaul_Subcontractor_A\nWB-4613,2026-12-12,JHB_to_DBN,Cold_Chain,25600,True,Invoiced_Paid,25600,Fleet_Actros_03\nWB-4614,2026-10-13,JHB_to_Nelspruit,Retail_Distribution,15900,True,Invoiced_Paid,15700,Fleet_Actros_01\nWB-4615,2026-11-17,JHB_to_DBN,Bulk_Liquid,20900,True,Invoiced_Outstanding,20900,Fleet_Actros_01\nWB-4616,2026-11-11,JHB_to_DBN,Cold_Chain,16400,True,Invoiced_Paid,16400,Fleet_Actros_01\nWB-4617,2026-11-14,JHB_to_PE,Cold_Chain,26300,True,Invoiced_Paid,26300,Linehaul_Subcontractor_B\nWB-4618,2026-12-12,JHB_to_DBN,General_Cargo,21000,True,Unbilled_POD_Pending,0,Fleet_Actros_02\nWB-4619,2026-10-05,JHB_to_Nelspruit,Cold_Chain,15900,True,Invoiced_Paid,15900,Linehaul_Subcontractor_A\nWB-4620,2026-12-18,JHB_to_Bloemfontein,General_Cargo,13900,True,Invoiced_Outstanding,13900,Fleet_Actros_02\nWB-4621,2026-11-28,JHB_to_CPT,Bulk_Liquid,39900,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4622,2026-10-26,JHB_to_DBN,General_Cargo,21900,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4623,2026-11-10,JHB_to_Nelspruit,General_Cargo,17300,True,Invoiced_Paid,17900,Linehaul_Subcontractor_A\nWB-4624,2026-10-13,JHB_to_Bloemfontein,Cold_Chain,17400,True,Invoiced_Paid,17400,Fleet_Actros_01\nWB-4625,2026-12-13,JHB_to_PE,Cold_Chain,27000,True,Invoiced_Paid,27000,Fleet_Actros_02\nWB-4626,2026-11-12,JHB_to_CPT,Cold_Chain,29700,True,Invoiced_Paid,29700,Linehaul_Subcontractor_B\nWB-4627,2026-10-31,JHB_to_Nelspruit,Retail_Distribution,10800,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_A\nWB-4628,2026-12-18,JHB_to_Bloemfontein,Retail_Distribution,14600,True,Invoiced_Outstanding,14600,Fleet_Actros_03\nWB-4629,2026-11-18,JHB_to_Bloemfontein,Cold_Chain,13400,False,In_Transit,0,Fleet_Actros_02\nWB-4630,2026-10-12,JHB_to_CPT,Cold_Chain,25600,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4631,2026-11-19,JHB_to_Bloemfontein,General_Cargo,13900,True,Unbilled_POD_Pending,0,Fleet_Actros_01\nWB-4632,2026-11-29,JHB_to_Bloemfontein,General_Cargo,14300,True,Unbilled_POD_Pending,0,Linehaul_Subcontractor_B\nWB-4633,2026-11-20,JHB_to_DBN,Cold_Chain,25600,True,Invoiced_Paid,25600,Fleet_Actros_03\nWB-4634,2026-11-23,JHB_to_Bloemfontein,Retail_Distribution,15100,True,Invoiced_Paid,15100,Fleet_Actros_03\nWB-4635,2026-12-19,JHB_to_CPT,Cold_Chain,36700,True,Invoiced_Outstanding,36700,Fleet_Actros_01\nWB-4636,2026-12-04,JHB_to_PE,General_Cargo,28000,True,Invoiced_Outstanding,28000,Fleet_Actros_01\nWB-4637,2026-11-07,JHB_to_DBN,Bulk_Liquid,21000,True,Unbilled_POD_Pending,0,Fleet_Actros_03\nWB-4638,2026-11-07,JHB_to_DBN,General_Cargo,16400,True,Invoiced_Paid,16400,Fleet_Actros_04\nWB-4639,2026-10-05,JHB_to_Nelspruit,Bulk_Liquid,10400,True,Invoiced_Paid,10000,Linehaul_Subcontractor_B\nWB-4640,2026-11-11,JHB_to_CPT,Bulk_Liquid,34000,True,Invoiced_Paid,34000,Linehaul_Subcontractor_A\nWB-4641,2026-10-11,JHB_to_PE,Cold_Chain,27000,False,Not_Delivered,0,Fleet_Actros_03\nWB-4642,2026-12-17,JHB_to_CPT,Cold_Chain,29800,True,Invoiced_Paid,29800,Fleet_Actros_01\nWB-4643,2026-11-08,JHB_to_CPT,Cold_Chain,26800,True,Invoiced_Outstanding,26800,Linehaul_Subcontractor_A\nWB-4644,2026-12-03,JHB_to_PE,Cold_Chain,21600,False,Not_Delivered,0,Fleet_Actros_03\nWB-4645,2026-11-03,JHB_to_Nelspruit,Retail_Distribution,16600,False,Not_Delivered,0,Linehaul_Subcontractor_A\nWB-4646,2026-10-16,JHB_to_Nelspruit,Bulk_Liquid,15800,True,Invoiced_Outstanding,15800,Linehaul_Subcontractor_B\nWB-4647,2026-12-15,JHB_to_PE,Retail_Distribution,28700,True,Invoiced_Paid,28700,Fleet_Actros_01\nWB-4648,2026-11-02,JHB_to_CPT,General_Cargo,41000,True,Invoiced_Paid,41000,Linehaul_Subcontractor_A\nWB-4649,2026-11-27,JHB_to_CPT,Bulk_Liquid,29700,True,Invoiced_Paid,29700,Linehaul_Subcontractor_A\nWB-4650,2026-10-14,JHB_to_DBN,Bulk_Liquid,23600,True,Invoiced_Paid,23600,Fleet_Actros_04\n",
+  docs: "doc_id,waybill_id,source_doc_type,supplier_name,extracted_diesel_zar,extracted_tolls_zar,extracted_subcontractor_zar,extracted_standing_time_zar,extraction_confidence\nDOC-901,WB-4402,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,29545,920,0.97\nDOC-902,WB-4403,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,14456,0,0.91\nDOC-903,WB-4404,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,14898,3060,0.98\nDOC-904,WB-4406,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,29906,0,0.92\nDOC-905,WB-4408,Diesel_Toll_Slip_Scan,Engen_N4,8240,2260,0,0,0.67\nDOC-906,WB-4409,Diesel_Toll_Slip_Scan,Total_N12,6000,1300,0,0,0.76\nDOC-907,WB-4410,Diesel_Toll_Slip_Scan,Total_N12,9230,1000,0,0,0.94\nDOC-908,WB-4411,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,40173,1850,0.92\nDOC-909,WB-4412,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,19426,0,0.90\nDOC-910,WB-4413,Diesel_Toll_Slip_Scan,Shell_N1,6440,1470,0,0,0.81\nDOC-911,WB-4414,Diesel_Toll_Slip_Scan,Sasol_N3,8920,1290,0,0,0.99\nDOC-912,WB-4415,Diesel_Toll_Slip_Scan,Total_N12,7990,1690,0,0,0.94\nDOC-913,WB-4416,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,18012,0,0.91\nDOC-914,WB-4417,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,52121,3360,0.97\nDOC-915,WB-4418,Diesel_Toll_Slip_Scan,Sasol_N3,7010,1670,0,0,0.96\nDOC-916,WB-4420,Diesel_Toll_Slip_Scan,Total_N12,9600,1750,0,0,0.93\nDOC-917,WB-4421,Diesel_Toll_Slip_Scan,Engen_N4,6840,1960,0,0,0.96\nDOC-918,WB-4422,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,30696,4090,0.98\nDOC-919,WB-4423,Diesel_Toll_Slip_Scan,Total_N12,5050,2210,0,0,0.96\nDOC-920,WB-4425,Diesel_Toll_Slip_Scan,Total_N12,8200,1080,0,0,0.94\nDOC-921,WB-4426,Diesel_Toll_Slip_Scan,Sasol_N3,8550,1400,0,0,0.91\nDOC-922,WB-4428,Diesel_Toll_Slip_Scan,Shell_N1,4370,2170,0,0,0.92\nDOC-923,WB-4429,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,38415,0,0.76\nDOC-924,WB-4432,Diesel_Toll_Slip_Scan,Shell_N1,6900,2280,0,0,0.91\nDOC-925,WB-4433,Diesel_Toll_Slip_Scan,Shell_N1,5960,2150,0,0,0.93\nDOC-926,WB-4434,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,45558,0,0.98\nDOC-927,WB-4435,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,48644,0,0.94\nDOC-928,WB-4438,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,44890,4530,0.93\nDOC-929,WB-4439,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,32983,1330,0.95\nDOC-930,WB-4442,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,13055,0,0.94\nDOC-931,WB-4443,Diesel_Toll_Slip_Scan,Total_N12,4570,1060,0,0,0.97\nDOC-932,WB-4444,Diesel_Toll_Slip_Scan,Sasol_N3,8140,940,0,0,0.94\nDOC-933,WB-4446,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,14747,2810,0.92\nDOC-934,WB-4447,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,14564,0,0.99\nDOC-935,WB-4449,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,26334,0,0.78\nDOC-936,WB-4450,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,28968,0,0.98\nDOC-937,WB-4454,Diesel_Toll_Slip_Scan,Engen_N4,5340,1040,0,0,0.91\nDOC-938,WB-4456,Diesel_Toll_Slip_Scan,Sasol_N3,4670,1770,0,0,0.96\nDOC-939,WB-4460,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,48519,180,0.98\nDOC-940,WB-4462,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,31747,4900,0.91\nDOC-941,WB-4463,Diesel_Toll_Slip_Scan,Engen_N4,4310,2160,0,0,0.96\nDOC-942,WB-4464,Diesel_Toll_Slip_Scan,Total_N12,4620,1870,0,0,0.91\nDOC-943,WB-4465,Diesel_Toll_Slip_Scan,Engen_N4,4760,1720,0,0,0.98\nDOC-944,WB-4467,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,13981,3060,0.95\nDOC-945,WB-4468,Diesel_Toll_Slip_Scan,Shell_N1,8200,1640,0,0,0.99\nDOC-946,WB-4470,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,24719,0,0.96\nDOC-947,WB-4471,Diesel_Toll_Slip_Scan,Shell_N1,8450,1070,0,0,0.98\nDOC-948,WB-4472,Diesel_Toll_Slip_Scan,Engen_N4,7930,1970,0,0,0.93\nDOC-949,WB-4473,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,29335,1130,0.93\nDOC-950,WB-4474,Diesel_Toll_Slip_Scan,Engen_N4,4690,1280,0,0,0.94\nDOC-951,WB-4475,Diesel_Toll_Slip_Scan,Engen_N4,5150,1270,0,0,0.96\nDOC-952,WB-4477,Diesel_Toll_Slip_Scan,Engen_N4,5650,2070,0,0,0.91\nDOC-953,WB-4479,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,17233,0,0.93\nDOC-954,WB-4480,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,24474,0,0.98\nDOC-955,WB-4481,Diesel_Toll_Slip_Scan,Sasol_N3,8840,2280,0,0,0.97\nDOC-956,WB-4484,Diesel_Toll_Slip_Scan,Shell_N1,5720,2200,0,0,0.95\nDOC-957,WB-4485,Diesel_Toll_Slip_Scan,Engen_N4,4300,1230,0,0,0.92\nDOC-958,WB-4486,Diesel_Toll_Slip_Scan,Sasol_N3,7980,1870,0,0,0.98\nDOC-959,WB-4487,Diesel_Toll_Slip_Scan,Engen_N4,7160,1020,0,0,0.97\nDOC-960,WB-4488,Diesel_Toll_Slip_Scan,Sasol_N3,6130,1600,0,0,0.94\nDOC-961,WB-4489,Diesel_Toll_Slip_Scan,Shell_N1,5840,1320,0,0,0.98\nDOC-962,WB-4491,Diesel_Toll_Slip_Scan,Engen_N4,4570,2010,0,0,0.72\nDOC-963,WB-4492,Diesel_Toll_Slip_Scan,Sasol_N3,7540,2150,0,0,0.98\nDOC-964,WB-4493,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,15191,2490,0.98\nDOC-965,WB-4494,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,14139,5120,0.69\nDOC-966,WB-4495,Diesel_Toll_Slip_Scan,Engen_N4,7660,1730,0,0,0.94\nDOC-967,WB-4498,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,23133,0,0.93\nDOC-968,WB-4500,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,21495,0,0.99\nDOC-969,WB-4503,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,27659,300,0.96\nDOC-970,WB-4504,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,48058,0,0.94\nDOC-971,WB-4505,Diesel_Toll_Slip_Scan,Total_N12,8770,960,0,0,0.92\nDOC-972,WB-4507,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,28723,1590,0.96\nDOC-973,WB-4508,Diesel_Toll_Slip_Scan,Shell_N1,7030,1740,0,0,0.97\nDOC-974,WB-4509,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,33934,3940,0.93\nDOC-975,WB-4510,Diesel_Toll_Slip_Scan,Total_N12,7990,1330,0,0,0.98\nDOC-976,WB-4511,Diesel_Toll_Slip_Scan,Engen_N4,6490,1790,0,0,0.97\nDOC-977,WB-4512,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,29024,1090,0.95\nDOC-978,WB-4513,Diesel_Toll_Slip_Scan,Sasol_N3,7150,1070,0,0,0.94\nDOC-979,WB-4514,Diesel_Toll_Slip_Scan,Sasol_N3,6400,2340,0,0,0.91\nDOC-980,WB-4515,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,13841,0,0.96\nDOC-981,WB-4517,Diesel_Toll_Slip_Scan,Engen_N4,8490,1950,0,0,0.97\nDOC-982,WB-4518,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,48070,3350,0.83\nDOC-983,WB-4519,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,17151,0,0.91\nDOC-984,WB-4520,Diesel_Toll_Slip_Scan,Sasol_N3,7550,1530,0,0,0.95\nDOC-985,WB-4521,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,41465,0,0.95\nDOC-986,WB-4522,Diesel_Toll_Slip_Scan,Total_N12,8050,1600,0,0,0.96\nDOC-987,WB-4523,Diesel_Toll_Slip_Scan,Total_N12,6170,1260,0,0,0.91\nDOC-988,WB-4525,Diesel_Toll_Slip_Scan,Total_N12,8840,1980,0,0,0.91\nDOC-989,WB-4526,Diesel_Toll_Slip_Scan,Shell_N1,7650,1580,0,0,0.90\nDOC-990,WB-4528,Diesel_Toll_Slip_Scan,Total_N12,5910,1840,0,0,0.82\nDOC-991,WB-4529,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,18942,1750,0.92\nDOC-992,WB-4531,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,14989,4790,0.93\nDOC-993,WB-4532,Diesel_Toll_Slip_Scan,Engen_N4,4350,1210,0,0,0.97\nDOC-994,WB-4534,Diesel_Toll_Slip_Scan,Total_N12,9370,2280,0,0,0.97\nDOC-995,WB-4535,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,15698,0,0.99\nDOC-996,WB-4536,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,34080,680,0.92\nDOC-997,WB-4538,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,14905,2110,0.99\nDOC-998,WB-4539,Diesel_Toll_Slip_Scan,Total_N12,4860,2150,0,0,0.96\nDOC-999,WB-4541,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,35879,5080,0.98\nDOC-1000,WB-4542,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,10513,1040,0.90\nDOC-1001,WB-4543,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,18644,0,0.98\nDOC-1002,WB-4544,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,12990,0,0.96\nDOC-1003,WB-4545,Diesel_Toll_Slip_Scan,Engen_N4,8610,2070,0,0,0.93\nDOC-1004,WB-4546,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,18476,2330,0.91\nDOC-1005,WB-4547,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,13287,0,0.98\nDOC-1006,WB-4548,Diesel_Toll_Slip_Scan,Engen_N4,8370,1990,0,0,0.90\nDOC-1007,WB-4549,Diesel_Toll_Slip_Scan,Total_N12,9100,1890,0,0,0.74\nDOC-1008,WB-4550,Diesel_Toll_Slip_Scan,Total_N12,8720,1630,0,0,0.95\nDOC-1009,WB-4552,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,15172,4370,0.91\nDOC-1010,WB-4553,Diesel_Toll_Slip_Scan,Total_N12,4600,1370,0,0,0.98\nDOC-1011,WB-4556,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,33104,20,0.95\nDOC-1012,WB-4557,Diesel_Toll_Slip_Scan,Total_N12,4420,1370,0,0,0.98\nDOC-1013,WB-4558,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,30277,0,0.94\nDOC-1014,WB-4561,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,26715,0,0.90\nDOC-1015,WB-4563,Diesel_Toll_Slip_Scan,Sasol_N3,4210,1390,0,0,0.93\nDOC-1016,WB-4564,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,17784,0,0.96\nDOC-1017,WB-4567,Diesel_Toll_Slip_Scan,Engen_N4,8980,1460,0,0,0.94\nDOC-1018,WB-4568,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,30572,0,0.97\nDOC-1019,WB-4569,Diesel_Toll_Slip_Scan,Total_N12,5100,1340,0,0,0.92\nDOC-1020,WB-4570,Diesel_Toll_Slip_Scan,Shell_N1,7500,1260,0,0,0.93\nDOC-1021,WB-4571,Diesel_Toll_Slip_Scan,Engen_N4,8360,1170,0,0,0.90\nDOC-1022,WB-4572,Diesel_Toll_Slip_Scan,Shell_N1,4720,1630,0,0,0.93\nDOC-1023,WB-4573,Diesel_Toll_Slip_Scan,Total_N12,8810,1980,0,0,0.98\nDOC-1024,WB-4575,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,19424,0,0.94\nDOC-1025,WB-4577,Diesel_Toll_Slip_Scan,Total_N12,7780,1070,0,0,0.91\nDOC-1026,WB-4578,Diesel_Toll_Slip_Scan,Total_N12,9710,1090,0,0,0.97\nDOC-1027,WB-4579,Diesel_Toll_Slip_Scan,Engen_N4,7460,920,0,0,0.96\nDOC-1028,WB-4581,Diesel_Toll_Slip_Scan,Total_N12,5810,2080,0,0,0.96\nDOC-1029,WB-4584,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,28597,2000,0.92\nDOC-1030,WB-4585,Diesel_Toll_Slip_Scan,Engen_N4,7730,1310,0,0,0.91\nDOC-1031,WB-4586,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,13311,0,0.97\nDOC-1032,WB-4587,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,18564,0,0.93\nDOC-1033,WB-4588,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,15360,3890,0.96\nDOC-1034,WB-4589,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,20531,3810,0.91\nDOC-1035,WB-4592,Diesel_Toll_Slip_Scan,Total_N12,8100,2090,0,0,0.92\nDOC-1036,WB-4593,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,21211,0,0.96\nDOC-1037,WB-4595,Diesel_Toll_Slip_Scan,Total_N12,4350,1470,0,0,0.91\nDOC-1038,WB-4596,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,13455,0,0.97\nDOC-1039,WB-4598,Diesel_Toll_Slip_Scan,Shell_N1,8850,2260,0,0,0.97\nDOC-1040,WB-4599,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,31122,810,0.98\nDOC-1041,WB-4600,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,12796,0,0.72\nDOC-1042,WB-4601,Diesel_Toll_Slip_Scan,Engen_N4,7320,980,0,0,0.95\nDOC-1043,WB-4602,Diesel_Toll_Slip_Scan,Engen_N4,8820,1960,0,0,0.96\nDOC-1044,WB-4604,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,15207,310,0.95\nDOC-1045,WB-4606,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,33887,2070,0.92\nDOC-1046,WB-4607,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,15759,1350,0.93\nDOC-1047,WB-4611,Diesel_Toll_Slip_Scan,Total_N12,7350,2100,0,0,0.91\nDOC-1048,WB-4614,Diesel_Toll_Slip_Scan,Sasol_N3,7930,1440,0,0,0.97\nDOC-1049,WB-4615,Diesel_Toll_Slip_Scan,Engen_N4,4440,970,0,0,0.97\nDOC-1050,WB-4617,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,26146,0,0.74\nDOC-1051,WB-4618,Diesel_Toll_Slip_Scan,Engen_N4,8740,1990,0,0,0.96\nDOC-1052,WB-4619,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,19219,3100,0.97\nDOC-1053,WB-4621,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,41991,1190,0.96\nDOC-1054,WB-4622,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,22436,2960,0.92\nDOC-1055,WB-4623,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,19993,2550,0.94\nDOC-1056,WB-4624,Diesel_Toll_Slip_Scan,Total_N12,8300,1360,0,0,0.94\nDOC-1057,WB-4625,Diesel_Toll_Slip_Scan,Shell_N1,5920,2110,0,0,0.97\nDOC-1058,WB-4626,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,29818,0,0.97\nDOC-1059,WB-4627,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,12940,5050,0.98\nDOC-1060,WB-4628,Diesel_Toll_Slip_Scan,Engen_N4,8430,1560,0,0,0.96\nDOC-1061,WB-4631,Diesel_Toll_Slip_Scan,Sasol_N3,9520,2340,0,0,0.93\nDOC-1062,WB-4632,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,15046,0,0.97\nDOC-1063,WB-4633,Diesel_Toll_Slip_Scan,Shell_N1,7510,1210,0,0,0.96\nDOC-1064,WB-4634,Diesel_Toll_Slip_Scan,Shell_N1,8410,1170,0,0,0.96\nDOC-1065,WB-4635,Diesel_Toll_Slip_Scan,Total_N12,4390,2170,0,0,0.92\nDOC-1066,WB-4636,Diesel_Toll_Slip_Scan,Engen_N4,6200,1050,0,0,0.94\nDOC-1067,WB-4637,Diesel_Toll_Slip_Scan,Shell_N1,9110,2150,0,0,0.96\nDOC-1068,WB-4638,Diesel_Toll_Slip_Scan,Shell_N1,4500,2050,0,0,0.98\nDOC-1069,WB-4639,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,10844,1700,0.93\nDOC-1070,WB-4640,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,41784,5120,0.96\nDOC-1071,WB-4642,Diesel_Toll_Slip_Scan,Shell_N1,4950,1920,0,0,0.95\nDOC-1072,WB-4643,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,32415,4300,0.92\nDOC-1073,WB-4646,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_B,0,0,15828,1560,0.97\nDOC-1074,WB-4647,Diesel_Toll_Slip_Scan,Shell_N1,7000,2000,0,0,0.91\nDOC-1075,WB-4648,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,52704,0,0.95\nDOC-1076,WB-4649,Subcontractor_Invoice_PDF,Linehaul_Subcontractor_A,0,0,34104,1650,0.99\nDOC-1077,WB-4650,Diesel_Toll_Slip_Scan,Sasol_N3,8640,1080,0,0,0.92\n"
+};
+
+function normKey(h){ return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function splitCSVLine(line){
+  var out=[], cur="", q=false;
+  for (var i=0;i<line.length;i++){
+    var c=line[i];
+    if (q){
+      if (c==='"'){ if (line[i+1]==='"'){cur+='"';i++;} else {q=false;} }
+      else cur+=c;
+    } else if (c==='"'){ q=true; }
+    else if (c===","){ out.push(cur); cur=""; }
+    else cur+=c;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCSV(text){
+  text = String(text||"").replace(/^\uFEFF/,"");
+  var lines = text.split(/\r\n|\n|\r/).filter(function(l){ return l.trim()!==""; });
+  if (!lines.length) return {headers:[], rows:[]};
+  var raw = splitCSVLine(lines[0]).map(normKey);
+  var rows = [];
+  for (var i=1;i<lines.length;i++){
+    var cells = splitCSVLine(lines[i]);
+    var o = {};
+    for (var j=0;j<raw.length;j++) o[raw[j]] = (cells[j]!==undefined? cells[j].trim() : "");
+    rows.push(o);
+  }
+  return {headers:raw, rows:rows};
+}
+function pick(row, aliases){
+  for (var i=0;i<aliases.length;i++){ var k=normKey(aliases[i]); if (row[k]!==undefined && row[k]!=="") return row[k]; }
+  return "";
+}
+function has(row, aliases){
+  for (var i=0;i<aliases.length;i++){ if (row[normKey(aliases[i])]!==undefined) return true; }
+  return false;
+}
+function num(v){
+  if (v===null||v===undefined) return null;
+  var s = String(v).trim();
+  if (!s) return null;
+  s = s.replace(/[Rr\s\u00a0]/g,"").replace(/[Zz][Aa][Rr]$/,"");
+  var neg = /^\(.*\)$/.test(s) || /^-/.test(s);
+  s = s.replace(/[()]/g,"").replace(/^-/,"");
+  if (s==="") return null;
+  if (s.indexOf(",")>-1 && s.indexOf(".")>-1){
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g,"").replace(",",".");
+    else s = s.replace(/,/g,"");
+  } else if (s.indexOf(",")>-1){
+    s = /,\d{2}$/.test(s) ? s.replace(",",".") : s.replace(/,/g,"");
+  } else if (s.indexOf(".")>-1){
+    var parts = s.split(".");
+    if (parts.length>2) s = s.replace(/\./g,"");
+  }
+  var n = Number(s);
+  if (!isFinite(n)) return null;
+  return neg ? -n : n;
+}
+function fmtR(n, dp){
+  if (n===null||n===undefined||!isFinite(n)) return "—";
+  var neg = n < 0;
+  var v = Math.abs(n);
+  var s = (dp ? v.toFixed(dp) : String(Math.round(v)));
+  var bits = s.split(".");
+  bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (neg?"-R":"R") + bits.join(",");
+}
+function fmtR0(n){ return fmtR(n,0); }
+function fmtPct(n, dp){ if (n===null||!isFinite(n)) return "—"; return (n).toFixed(dp===undefined?1:dp) + "%"; }
+function fmtInt(n){ if (n===null||!isFinite(n)) return "—"; return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," "); }
+function esc(s){ return String(s===undefined||s===null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function el(id){ return document.getElementById(id); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function parseDate(s){
+  if (!s) return null;
+  var m = String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(Date.UTC(+m[1], +m[2]-1, +m[3]));
+  m = String(s).trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+  if (m) return new Date(Date.UTC(+m[3], +m[2]-1, +m[1]));
+  var d = new Date(s);
+  if (isNaN(d.getTime())) return null;
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+}
+function isoDate(d){ return d ? d.toISOString().slice(0,10) : ""; }
+function prettyDate(d){ if (!d) return "—"; return d.getUTCDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]+" "+d.getUTCFullYear(); }
+
+var SPEC = {
+  shipments: {
+    name:"shipments_revenue.csv",
+    required: [["id",["waybillid","waybill","id"]],["date",["dispatchdate","date"]],["corridor",["corridor","lane","route"]],["quoted",["quotedratezar","quotedrate","quoted","rate"]],["pod",["podreceived","pod"]],["status",["billedstatus","status","billing"]],["invoice",["invoiceamountzar","invoiceamount","invoice"]]],
+    optional: [["client",["clienttype","client","customer"]],["carrier",["carrierordriver","carrier","driver"]]]
+  },
+  docs: {
+    name:"extracted_pdf_costs.csv",
+    required: [["id",["docid","documentid","id"]],["waybill",["waybillid","waybill"]],["type",["sourcedoctype","documenttype","type"]],["supplier",["suppliername","supplier","vendor"]],["diesel",["extracteddieselzar","diesel"]],["tolls",["extractedtollszar","tolls"]],["sub",["extractedsubcontractorzar","subcontractor"]],["standing",["extractedstandingtimezar","standingtime","standing"]],["confidence",["extractionconfidence","confidence"]]]
+  }
+};
+function checkColumns(table, spec){
+  var missing = [];
+  for (var i=0;i<spec.required.length;i++){
+    var pair = spec.required[i], found = false;
+    for (var j=0;j<pair[1].length;j++){ if (table.headers.indexOf(normKey(pair[1][j]))>-1){ found=true; break; } }
+    if (!found) missing.push(pair[0]);
+  }
+  return missing;
+}
+function buildModel(raw){
+  var sT = parseCSV(raw.shipments), dT = parseCSV(raw.docs);
+  var errs = [];
+  [["shipments",sT,"shipments_revenue.csv"],["docs",dT,"extracted_pdf_costs.csv"]].forEach(function(t){
+    var m = checkColumns(t[1], SPEC[t[0]]);
+    if (m.length) errs.push(t[2] + " is missing: " + m.join(", "));
+  });
+  if (errs.length) return {errors: errs};
+  var shipments = sT.rows.map(function(r){
+    var podRaw = String(pick(r,SPEC.shipments.required[4][1])).trim();
+    return { id: pick(r,SPEC.shipments.required[0][1]),
+             date: parseDate(pick(r,SPEC.shipments.required[1][1])),
+             corridor: pick(r,SPEC.shipments.required[2][1]).trim() || "Unlabelled",
+             quoted: num(pick(r,SPEC.shipments.required[3][1])),
+             pod: /^(true|yes|1|y)$/i.test(podRaw),
+             status: pick(r,SPEC.shipments.required[5][1]).trim() || "Unknown",
+             invoice: num(pick(r,SPEC.shipments.required[6][1])) || 0,
+             client: pick(r,SPEC.shipments.optional[0][1]).trim() || "—",
+             carrier: pick(r,SPEC.shipments.optional[1][1]).trim() || "—" };
+  });
+  var docs = dT.rows.map(function(r){
+    return { id: pick(r,SPEC.docs.required[0][1]),
+             waybill: pick(r,SPEC.docs.required[1][1]).trim(),
+             type: pick(r,SPEC.docs.required[2][1]).trim() || "—",
+             supplier: pick(r,SPEC.docs.required[3][1]).trim() || "—",
+             diesel: num(pick(r,SPEC.docs.required[4][1])) || 0,
+             tolls: num(pick(r,SPEC.docs.required[5][1])) || 0,
+             sub: num(pick(r,SPEC.docs.required[6][1])) || 0,
+             standing: num(pick(r,SPEC.docs.required[7][1])) || 0,
+             confidence: num(pick(r,SPEC.docs.required[8][1])) };
+  });
+  return {shipments:shipments, docs:docs, errors:[], counts:{shipRows:shipments.length, docRows:docs.length}};
+}
+
+var LOW_CONFIDENCE = 0.85;
+
+function analyse(m){
+  var asAt = null;
+  m.shipments.forEach(function(s){ if (s.date && (!asAt || s.date > asAt)) asAt = s.date; });
+
+  /* costs per waybill */
+  var cost = {};
+  function cw(id){ cost[id] = cost[id] || {waybill:id, docs:0, diesel:0, tolls:0, sub:0, standing:0, minConf:null, lowDocs:0, lowValue:0}; return cost[id]; }
+  m.docs.forEach(function(d){
+    var c = cw(d.waybill);
+    c.docs++; c.diesel += d.diesel; c.tolls += d.tolls; c.sub += d.sub; c.standing += d.standing;
+    if (d.confidence !== null){
+      if (c.minConf === null || d.confidence < c.minConf) c.minConf = d.confidence;
+      if (d.confidence < LOW_CONFIDENCE){ c.lowDocs++; c.lowValue += d.diesel + d.tolls + d.sub + d.standing; }
+    }
+  });
+  Object.keys(cost).forEach(function(k){ var c = cost[k]; c.total = c.diesel + c.tolls + c.sub + c.standing; });
+
+  var invoiced = 0, invoicedCount = 0;
+  m.shipments.forEach(function(s){ if (s.invoice > 0){ invoiced += s.invoice; invoicedCount++; } });
+
+  /* unbilled delivered PODs */
+  var unbilled = m.shipments.filter(function(s){
+    return s.pod && /unbilled|pending/i.test(s.status) && !(s.invoice > 0);
+  });
+  var unbilledValue = unbilled.reduce(function(a,s){ return a + (s.quoted || 0); }, 0);
+  var unbilledByCorridor = {};
+  unbilled.forEach(function(s){
+    var b = unbilledByCorridor[s.corridor] = unbilledByCorridor[s.corridor] || {corridor:s.corridor, count:0, value:0};
+    b.count++; b.value += s.quoted || 0;
+  });
+  var unbilledRows = Object.keys(unbilledByCorridor).map(function(k){ return unbilledByCorridor[k]; }).sort(function(a,b){ return b.value - a.value; });
+  var oldestUnbilled = unbilled.slice().sort(function(a,b){ return a.date - b.date; })[0];
+
+  /* corridors */
+  var co = {};
+  function corr(n){ co[n] = co[n] || {corridor:n, waybills:0, revenue:0, cost:0, net:0, subLoads:0, over:0, overValue:0, noDocs:0}; return co[n]; }
+  var overWaybills = [], overByCarrier = {};
+  m.shipments.forEach(function(s){
+    var c = corr(s.corridor);
+    c.waybills++;
+    if (s.carrier.indexOf("Subcontractor") > -1) c.subLoads++;
+    var k = cost[s.id];
+    if (!k){ c.noDocs++; return; }
+    var rev = s.invoice > 0 ? s.invoice : (s.quoted || 0);
+    c.revenue += rev; c.cost += k.total; c.net += rev - k.total;
+    if (k.total > (s.quoted || 0)){
+      c.over++; c.overValue += k.total - (s.quoted || 0);
+      overWaybills.push({waybill:s.id, corridor:s.corridor, carrier:s.carrier, quoted:s.quoted, cost:k.total, excess:k.total - (s.quoted||0)});
+      var oc = overByCarrier[s.carrier] = overByCarrier[s.carrier] || {carrier:s.carrier, waybills:0, excess:0, cost:0, quoted:0};
+      oc.waybills++; oc.excess += k.total - (s.quoted||0); oc.cost += k.total; oc.quoted += (s.quoted||0);
+    }
+  });
+  var corridorRows = Object.keys(co).map(function(k){
+    var c = co[k];
+    c.margin = c.revenue ? c.net/c.revenue*100 : null;
+    c.avgNet = c.waybills ? c.net/c.waybills : null;
+    return c;
+  }).sort(function(a,b){ return a.margin - b.margin; });
+  var carrierRows = Object.keys(overByCarrier).map(function(k){
+    var c = overByCarrier[k];
+    c.overPct = c.quoted ? (c.cost/c.quoted - 1)*100 : null;
+    return c;
+  }).sort(function(a,b){ return b.excess - a.excess; });
+  overWaybills.sort(function(a,b){ return b.excess - a.excess; });
+
+  /* low confidence */
+  var lowDocs = m.docs.filter(function(d){ return d.confidence !== null && d.confidence < LOW_CONFIDENCE; });
+  var lowValue = lowDocs.reduce(function(a,d){ return a + d.diesel + d.tolls + d.sub + d.standing; }, 0);
+  var noConfidence = m.docs.filter(function(d){ return d.confidence === null; }).length;
+  var noPod = m.shipments.filter(function(s){ return !s.pod; });
+  var invoicedNoPod = noPod.filter(function(s){ return s.invoice > 0; });
+
+  /* integrity */
+  var docsNoWaybill = m.docs.filter(function(d){ return !m.shipments.some(function(s){ return s.id === d.waybill; }); }).length;
+  var waybillsNoDocs = m.shipments.filter(function(s){ return !cost[s.id]; }).length;
+  var checks = [];
+  checks.push({s:"ok", t:"Loaded " + fmtInt(m.shipments.length) + " waybills and " + fmtInt(m.docs.length) + " extracted documents" + (asAt ? ", dispatches to " + prettyDate(asAt) : "") + "."});
+  checks.push({s:"ok", t:"Every cost on this page comes from an extracted document against a waybill number. A waybill with no extracted document is excluded from margin and counted below."});
+  if (docsNoWaybill) checks.push({s:"flag", t:fmtInt(docsNoWaybill) + " extracted documents carry a waybill number that is not in the shipment export, so their costs cannot be allocated."});
+  checks.push(waybillsNoDocs ? {s:"flag", t:fmtInt(waybillsNoDocs) + " waybills have no extracted document, so their costs are unknown. They are left out of corridor margin rather than counted as zero cost."} : {s:"ok", t:"Every waybill has at least one extracted document."});
+  checks.push({s:"flag", t:"Fleet waybills carry diesel and tolls only. Driver wages, maintenance, finance and licensing are not in these documents, so a fleet corridor's margin here is higher than its real profit."});
+  checks.push(lowDocs.length
+    ? {s:"flag", t:fmtInt(lowDocs.length) + " documents read below " + LOW_CONFIDENCE + " confidence and carry " + fmtR0(lowValue) + " of costs. They are included, with the figure flagged rather than silently trusted."}
+    : {s:"ok", t:"Every document was read at " + LOW_CONFIDENCE + " confidence or better."});
+  if (noConfidence) checks.push({s:"flag", t:fmtInt(noConfidence) + " documents carry no confidence figure at all, so they cannot be checked."});
+  if (invoicedNoPod.length) checks.push({s:"flag", t:fmtInt(invoicedNoPod.length) + " waybills were invoiced without a POD on record."});
+  checks.push({s:"flag", t:"Unbilled value uses the quoted rate on the waybill, not an invoice, because no invoice exists yet."});
+  checks.push({s:"flag", t:"This page reads the two CSVs the PDF extractor produces. Turning scanned PDFs into those CSVs needs Docling on a Python host; it does not run in this browser."});
+
+  return {
+    asAt: asAt,
+    counts:{shipments:m.shipments.length, docs:m.docs.length, invoiced:invoicedCount, waybillsNoDocs:waybillsNoDocs},
+    totals:{invoiced:invoiced, unbilledValue:unbilledValue, unbilledCount:unbilled.length,
+            overCount:overWaybills.length, overValue:overWaybills.reduce(function(a,x){ return a + x.excess; }, 0),
+            lowDocs:lowDocs.length, lowValue:lowValue, noPod:noPod.length},
+    unbilled:{rows:unbilledRows, oldest:oldestUnbilled || null},
+    corridors:corridorRows, carriers:carrierRows, overruns:overWaybills.slice(0,15),
+    lowDocList:lowDocs.slice().sort(function(a,b){ return a.confidence - b.confidence; }).slice(0,15),
+    checks:checks
+  };
+}
+
+function barChart(rows, opts){
+  opts = opts || {};
+  var w = 900, rowH = 34, padL = 250, padR = 24, padT = 6, padB = 6;
+  var h = padT + rows.length*rowH + padB;
+  var vals = rows.map(function(r){ return r.value; }).concat([0]);
+  var maxPos = Math.max.apply(null, vals);
+  var maxNeg = Math.min.apply(null, vals);
+  var plotW = w - padL - padR;
+  var negSpace = maxNeg < 0 ? 108 : 0;         /* room for the value label of a losing bar */
+  var posSpace = maxPos > 0 ? 108 : 0;
+  var usable = plotW - negSpace - posSpace;
+  var negW = maxNeg < 0 ? (Math.abs(maxNeg)/(Math.abs(maxNeg)+Math.max(maxPos,0.0001))) * usable : 0;
+  var posW = usable - negW;
+  var zero = padL + negSpace + negW;
+  var svg = ['<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(opts.label||"")+'">'];
+  rows.forEach(function(r,i){
+    var y = padT + i*rowH;
+    var len = r.value < 0 ? (Math.abs(r.value)/(Math.abs(maxNeg)||1))*negW : (r.value/(maxPos||1))*posW;
+    var x1 = r.value < 0 ? zero - len : zero + len;
+    var x = Math.min(zero, x1);
+    var col = r.value < 0 ? "var(--bad)" : (opts.color || "var(--good)");
+    var lbl = r.label.length > 34 ? r.label.slice(0,33)+"…" : r.label;
+    svg.push('<text x="'+(padL-16)+'" y="'+(y+rowH/2+4.5)+'" text-anchor="end" font-size="13" fill="#3c4a60">'+esc(lbl)+'</text>');
+    svg.push('<rect x="'+x.toFixed(1)+'" y="'+(y+8)+'" width="'+Math.max(len,0.8).toFixed(1)+'" height="'+(rowH-16)+'" rx="3" fill="'+col+'"></rect>');
+    var tx = r.value < 0 ? x1-7 : x1+7;
+    var anchor = r.value < 0 ? "end" : "start";
+    svg.push('<text x="'+tx.toFixed(1)+'" y="'+(y+rowH/2+4.5)+'" text-anchor="'+anchor+'" font-size="12.5" font-weight="650" fill="#0f172a">'+esc(r.text)+'</text>');
+  });
+  svg.push('<line x1="'+zero.toFixed(1)+'" y1="'+padT+'" x2="'+zero.toFixed(1)+'" y2="'+(h-padB)+'" stroke="#c8d2e0" stroke-width="1"></line>');
+  svg.push('</svg>');
+  return svg.join("");
+}
+
+/* ---------------- rendering ---------------- */
+var STATE = { model:null, analysis:null, question:0, sourceLabel:"sample" };
+
+var QUESTIONS = [
+  {q:"Which loads have a signed POD but no invoice, and what are they worth?"},
+  {q:"Which loads cost more than the rate we quoted, and who is driving it?"},
+  {q:"What is each route making after diesel, tolls, standing time and subcontractor bills?"},
+  {q:"Which scanned documents were read badly and need someone to check them?"}
+];
+
+function renderKpis(a){
+  var worst = a.corridors.filter(function(c){ return c.margin !== null; })[0];
+  var rows = [
+    {k:"Waybills in the export", v:fmtInt(a.counts.shipments), n:fmtInt(a.counts.docs) + " extracted documents", cls:""},
+    {k:"Revenue invoiced", v:fmtR0(a.totals.invoiced), n:fmtInt(a.counts.invoiced) + " waybills invoiced", cls:""},
+    {k:"Delivered, not yet invoiced", v:fmtR0(a.totals.unbilledValue), n:fmtInt(a.totals.unbilledCount) + " signed PODs waiting", cls:a.totals.unbilledValue>0?"alert":""},
+    {k:"Loads over the quoted rate", v:fmtInt(a.totals.overCount), n:fmtR0(a.totals.overValue) + " above quote", cls:a.totals.overCount?"alert":""},
+    {k:"Weakest route", v:worst ? fmtPct(worst.margin) : "—", n:worst ? worst.corridor.replace(/_/g," ") + " after costs" : "no route data", cls:worst && worst.margin<0?"alert":""},
+    {k:"Documents to check by hand", v:fmtInt(a.totals.lowDocs), n:fmtR0(a.totals.lowValue) + " of costs at stake", cls:a.totals.lowDocs?"alert":""}
+  ];
+  el("kpis").innerHTML = rows.map(function(r){
+    return '<div class="kpi ' + r.cls + '"><div class="k">' + esc(r.k) + '</div><div class="v">' + r.v + '</div><div class="n">' + esc(r.n) + '</div></div>';
+  }).join("");
+}
+
+function tile(k, v, n, cls){
+  return '<div class="tile ' + (cls||"") + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' + (n?'<div class="n">' + esc(n) + '</div>':'') + '</div>';
+}
+
+function answer(i, a){
+  var t = el("ansTiles"), g = el("ansGuard"), act = el("ansAction"), ch = el("ansChart"), head = el("ansHead");
+  ch.innerHTML = ""; act.className = "note action"; act.innerHTML = "";
+
+  if (i===0){
+    var oldestDays = a.unbilled.oldest && a.asAt ? daysBetween(a.unbilled.oldest.date, a.asAt) : null;
+    head.textContent = fmtR0(a.totals.unbilledValue) + " delivered and not invoiced, across " + fmtInt(a.totals.unbilledCount) + " loads";
+    t.innerHTML = tile("Value not yet invoiced", fmtR0(a.totals.unbilledValue), "at the quoted rate") +
+                  tile("Loads waiting", fmtInt(a.totals.unbilledCount), "signed POD on record") +
+                  tile("Oldest load", oldestDays===null?"—":fmtInt(oldestDays)+" days", a.unbilled.oldest ? a.unbilled.oldest.corridor.replace(/_/g," ") : "") +
+                  tile("Routes involved", fmtInt(a.unbilled.rows.length), "where the money sits");
+    ch.innerHTML = barChart(a.unbilled.rows.map(function(r){ return {label:r.corridor.replace(/_/g," "), value:r.value, text:fmtR0(r.value)}; }), {label:"Value delivered but not invoiced, by route"});
+    g.innerHTML = '<span class="lbl">Read this before you invoice</span>These are loads the export marks as delivered with a POD on record and no invoice raised. The value shown is the rate quoted on the waybill, because no invoice exists yet. It is not a promise that the client will pay that figure.';
+    act.innerHTML = '<span class="lbl">What to do first</span>' + (a.unbilled.rows[0]
+      ? 'Start with <strong>' + esc(a.unbilled.rows[0].corridor.replace(/_/g," ")) + '</strong>: ' + fmtInt(a.unbilled.rows[0].count) + (a.unbilled.rows[0].count===1 ? ' load worth ' : ' loads worth ') + fmtR0(a.unbilled.rows[0].value) + '. That is money already earned and not yet asked for.' 
+      : 'Nothing is sitting unbilled in this export.');
+  }
+
+  if (i===1){
+    var worstCarrier = a.carriers[0];
+    head.textContent = fmtInt(a.totals.overCount) + " loads cost more than the quoted rate, " + fmtR0(a.totals.overValue) + " above quote in total";
+    t.innerHTML = tile("Loads over the quoted rate", fmtInt(a.totals.overCount), "of " + fmtInt(a.counts.shipments) + " waybills") +
+                  tile("Money above quote", fmtR0(a.totals.overValue), "costs minus quoted rate") +
+                  tile("Biggest single load", a.overruns[0] ? fmtR0(a.overruns[0].excess) : "—", a.overruns[0] ? a.overruns[0].waybill : "") +
+                  tile("Worst by carrier", worstCarrier ? fmtR0(worstCarrier.excess) : "—", worstCarrier ? worstCarrier.carrier.replace(/_/g," ") : "");
+    ch.innerHTML = barChart(a.carriers.map(function(c){ return {label:c.carrier.replace(/_/g," "), value:c.excess, text:fmtR0(c.excess)}; }), {label:"Cost above the quoted rate, by carrier"});
+    g.innerHTML = '<span class="lbl">Where the comparison comes from</span>Each load is compared with the rate quoted to the client on that same waybill, not with an invoice. Only loads that have at least one extracted document are counted, because a load with no documents has no cost figure to compare.';
+    act.innerHTML = '<span class="lbl">What to do first</span>' + (worstCarrier
+      ? '<strong>' + esc(worstCarrier.carrier.replace(/_/g," ")) + '</strong> is ' + fmtR0(worstCarrier.excess) + ' above quote across ' + fmtInt(worstCarrier.waybills) + (worstCarrier.waybills===1 ? ' load. ' : ' loads. ') + 'That is the rate card or the standing-time clause to renegotiate, not a billing problem.' 
+      : 'No load in this export costs more than its quoted rate.');
+  }
+
+  if (i===2){
+    var best = a.corridors.filter(function(c){ return c.margin !== null; }).slice(-1)[0];
+    var totalNet = a.corridors.reduce(function(s,c){ return s + c.net; }, 0);
+    head.textContent = "Route margin after the costs in the documents, weakest first";
+    t.innerHTML = tile("Net across all routes", fmtR0(totalNet), "after extracted costs") +
+                  tile("Weakest route", esc(worstRoute(a).replace(/_/g," ")), worstRoute(a, true) ? fmtPct(worstRoute(a, true).margin) : "") +
+                  tile("Strongest route", best ? best.corridor.replace(/_/g," ") : "—", best ? fmtPct(best.margin) : "") +
+                  tile("Loads with no document", fmtInt(a.counts.waybillsNoDocs), "left out of margin");
+    ch.innerHTML = barChart(a.corridors.filter(function(c){ return c.margin !== null; }).map(function(c){
+      return {label:c.corridor.replace(/_/g," ") + " · " + fmtPct(c.margin,0), value:c.net, text:fmtR0(c.net)};
+    }), {label:"Net per route after extracted costs"});
+    g.innerHTML = '<span class="lbl">What this is not</span>Fleet loads carry diesel and tolls only: driver wages, maintenance, finance and licensing are not in these documents. So a fleet route here looks better than its real profit. Read it as margin on the paperwork, and use it to compare routes, not as company profit.';
+    act.innerHTML = '<span class="lbl">What to do first</span>' + (worstRoute(a, true)
+      ? '<strong>' + esc(worstRoute(a).replace(/_/g," ")) + '</strong> loses ' + fmtR0(Math.abs(worstRoute(a, true).net)) + ' across ' + fmtInt(worstRoute(a, true).waybills - worstRoute(a, true).noDocs) + ' loads with documents. If the loads are mostly subcontracted, the fix is the subcontractor rate, not more volume.'
+      : 'No route loses money in this export.');
+  }
+
+  if (i===3){
+    head.textContent = fmtInt(a.totals.lowDocs) + " documents were read below 0.85 confidence, carrying " + fmtR0(a.totals.lowValue) + " of costs";
+    t.innerHTML = tile("Documents to check", fmtInt(a.totals.lowDocs), "below 0.85 confidence") +
+                  tile("Costs at stake", fmtR0(a.totals.lowValue), "in those documents") +
+                  tile("Loads with no POD", fmtInt(a.totals.noPod), "no proof of delivery on record") +
+                  tile("Lowest confidence", a.lowDocList[0] ? a.lowDocList[0].confidence.toFixed(2) : "—", a.lowDocList[0] ? a.lowDocList[0].doc_id : "");
+    g.innerHTML = '<span class="lbl">Why 0.85 is a weak cut-off</span>Docling reports a conversion confidence per document, but its own documentation says the number is informational and may change between versions, and that the quality grade (poor, fair, good, excellent) is the field to act on. This export carries only the number, so the page gates on 0.85 because that is what it was given. A better pipeline stores the grade as well.';
+    act.innerHTML = '<span class="lbl">What to do first</span>Check the ' + fmtInt(a.totals.lowDocs) + ' documents listed below against the paper before the month closes, starting with the lowest confidence. Their costs are already in the route figures above, so a correction here changes those margins.';
+  }
+}
+
+function worstRoute(a, wantObj){
+  var w = a.corridors.filter(function(c){ return c.margin !== null; })[0];
+  return wantObj ? w : (w ? w.corridor : "—");
+}
+
+function renderQuestion(i){
+  STATE.question = i;
+  var chips = el("chips").children;
+  for (var k=0;k<chips.length;k++) chips[k].setAttribute("aria-pressed", k===i ? "true" : "false");
+  el("ansQ").textContent = "Question " + (i+1) + " of 4";
+  answer(i, STATE.analysis);
+}
+
+function tableHTML(headers, rows, cls){
+  var h = '<thead><tr>' + headers.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join("") + '</tr></thead>';
+  var b = '<tbody>' + rows.map(function(r){
+    return '<tr>' + r.map(function(c){
+      var v = (c && c.v !== undefined) ? c.v : c;
+      var k = (c && c.cls) ? ' class="' + c.cls + '"' : '';
+      return '<td' + k + '>' + v + '</td>';
+    }).join("") + '</tr>';
+  }).join("") + '</tbody>';
+  return h + b;
+}
+
+function renderTables(a){
+  el("tblRoutes").innerHTML = tableHTML(
+    ["Route","Waybills","With documents","Revenue","Costs","Net","Margin","Over quote","Sub loads","No document"],
+    a.corridors.map(function(c){
+      return [esc(c.corridor.replace(/_/g," ")), fmtInt(c.waybills), fmtInt(c.waybills - c.noDocs), fmtR0(c.revenue), fmtR0(c.cost),
+              {v:fmtR0(c.net), cls:c.net<0?"neg":""}, {v:fmtPct(c.margin), cls:c.margin<0?"neg":""},
+              fmtInt(c.over), fmtInt(c.subLoads), fmtInt(c.noDocs)];
+    }));
+
+  el("tblCarriers").innerHTML = tableHTML(
+    ["Carrier or driver","Loads over quote","Quoted on those loads","Cost on those loads","Above quote","How far over"],
+    a.carriers.map(function(c){
+      return [esc(c.carrier.replace(/_/g," ")), fmtInt(c.waybills), fmtR0(c.quoted), fmtR0(c.cost),
+              {v:fmtR0(c.excess), cls:"neg"}, {v:fmtPct(c.overPct), cls:"neg"}];
+    }));
+
+  el("tblUnbilled").innerHTML = tableHTML(
+    ["Route","Loads waiting","Value at quoted rate","Share of unbilled"],
+    a.unbilled.rows.map(function(r){
+      var share = a.totals.unbilledValue ? r.value/a.totals.unbilledValue*100 : 0;
+      return [esc(r.corridor.replace(/_/g," ")), fmtInt(r.count), fmtR0(r.value), fmtPct(share)];
+    }));
+
+  el("tblLow").innerHTML = tableHTML(
+    ["Document","Waybill","Document type","Supplier","Cost in document","Confidence"],
+    a.lowDocList.map(function(d){
+      return [esc(d.id), esc(d.waybill), esc(d.type.replace(/_/g," ")), esc(d.supplier.replace(/_/g," ")),
+              fmtR0(d.diesel + d.tolls + d.sub + d.standing), {v:d.confidence.toFixed(2), cls:"neg"}];
+    }));
+
+  el("lowNote").innerHTML = '<span class="lbl">What a low score means here</span>The extractor was less sure of what it read on that page. It is usually a faint scan, a stamp over the total, or a table with merged cells. The figure is kept because dropping it would hide a real cost, and flagged so a person can confirm it against the paper.';
+  el("unbilledLead").textContent = "Loads marked as delivered with a POD on record, where nothing has been invoiced yet, measured against the last dispatch date in the export" + (a.asAt ? " (" + prettyDate(a.asAt) + ")." : ".");
+
+  el("checks").innerHTML = a.checks.map(function(c){
+    return '<li class="' + (c.s==="flag"?"flag":"ok") + '">' + esc(c.t) + '</li>';
+  }).join("");
+
+  el("chartRoute").innerHTML = barChart(a.corridors.filter(function(c){ return c.margin !== null; }).map(function(c){
+    return {label:c.corridor.replace(/_/g," ") + " · " + fmtPct(c.margin,0), value:c.net, text:fmtR0(c.net)};
+  }), {label:"Net per route after extracted costs"});
+}
+
+function recompute(){
+  var m = STATE.model;
+  if (m.errors && m.errors.length){
+    el("kpis").innerHTML = '<div class="kpi alert" style="grid-column:1/-1"><div class="k">Cannot read the files</div><div class="v" style="font-size:16px">' + esc(m.errors.join(" ")) + '</div></div>';
+    return;
+  }
+  var a = analyse(m);
+  STATE.analysis = a;
+  el("asAt").textContent = a.asAt ? ("Records to " + prettyDate(a.asAt)) : "No dates found";
+  renderKpis(a);
+  renderTables(a);
+  renderQuestion(STATE.question);
+}
+
+/* ---------------- file loading ---------------- */
+var FIELD_ID = {shipments:"ship", docs:"docs"};
+function setFieldState(key, state, msg){
+  var f = el("f-" + (FIELD_ID[key] || key));
+  f.className = "field" + (state ? " " + state : "");
+  f.querySelector(".state").textContent = msg;
+}
+function loadFiles(){
+  var files = {shipments:null, docs:null};
+  var inputs = {shipments:"in-ship", docs:"in-docs"};
+  var pending = 0;
+  Object.keys(inputs).forEach(function(key){
+    var input = el(inputs[key]);
+    var file = input.files && input.files[0];
+    if (!file) return;
+    pending++;
+    var reader = new FileReader();
+    reader.onload = function(){
+      files[key] = String(reader.result);
+      var t = parseCSV(files[key]);
+      var miss = checkColumns(t, SPEC[key]);
+      if (miss.length) setFieldState(key, "err", "Missing columns: " + miss.join(", "));
+      else setFieldState(key, "ok", fmtInt(t.rows.length) + " rows read");
+      pending--;
+      if (pending===0) apply();
+    };
+    reader.onerror = function(){ setFieldState(key, "err", "Could not read the file"); pending--; if(pending===0) apply(); };
+    reader.readAsText(file);
+  });
+  function apply(){
+    var model = buildModel({ shipments: files.shipments || SAMPLE.shipments, docs: files.docs || SAMPLE.docs });
+    STATE.model = model;
+    var loaded = Object.keys(files).filter(function(k){ return !!files[k]; });
+    if (loaded.length===2){
+      STATE.sourceLabel = "own";
+      el("dataBadgeText").textContent = "Your exports · read in this browser";
+      el("dataBadge").style.background = "#86efac";
+      el("dataBadge").style.color = "#06381c";
+      el("sourceNote").textContent = "Showing your two exports. Nothing was uploaded or stored.";
+    } else if (loaded.length){
+      STATE.sourceLabel = "mixed";
+      el("dataBadgeText").textContent = "Mixed: " + loaded.length + " of 2 files loaded";
+      el("sourceNote").textContent = "File you loaded: " + loaded.join(", ") + ". The other is still the fictional sample.";
+    }
+    recompute();
+  }
+}
+
+function useSample(){
+  STATE.model = buildModel(SAMPLE);
+  STATE.question = 0;
+  STATE.sourceLabel = "sample";
+  el("dataBadgeText").textContent = "Demo workspace · fictional data";
+  el("dataBadge").style.background = "#fbbf24";
+  el("dataBadge").style.color = "#3b2a00";
+  el("sourceNote").textContent = "Showing the built-in sample: two CSV exports, 90 days, fictional.";
+  ["in-ship","in-docs"].forEach(function(id){ el(id).value = ""; });
+  setFieldState("shipments", "", "Not loaded — using sample");
+  setFieldState("docs", "", "Not loaded — using sample");
+  recompute();
+}
+
+/* ---------------- boot ---------------- */
+(function boot(){
+  var chips = el("chips");
+  QUESTIONS.forEach(function(q,i){
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = q.q;
+    b.setAttribute("aria-pressed", i===0 ? "true":"false");
+    b.addEventListener("click", function(){ STATE.question = i; renderQuestion(i); });
+    chips.appendChild(b);
+  });
+  el("btnUpload").addEventListener("click", function(){
+    var card = el("uploadCard");
+    card.classList.toggle("hidden");
+    if (!card.classList.contains("hidden")) card.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  el("btnSample").addEventListener("click", useSample);
+  ["in-ship","in-docs"].forEach(function(id){ el(id).addEventListener("change", loadFiles); });
+  STATE.model = buildModel(SAMPLE);
+  recompute();
+})();
+
+</script>
+</body>
+</html>
